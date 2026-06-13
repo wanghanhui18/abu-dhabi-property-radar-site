@@ -1,0 +1,50 @@
+{
+  "source": "ADREC public releases and market pages",
+  "method_note": "Area-level public aggregates only. These are not transaction-level records.",
+  "as_of": "2026-06-13",
+  "market_summary": {
+    "abu_dhabi_2025_total_transaction_value_aed": 142000000000,
+    "abu_dhabi_2025_transaction_count": 42814,
+    "abu_dhabi_q1_2026_total_transaction_value_aed": 66000000000,
+    "abu_dhabi_q1_2026_transaction_count": 13518,
+    "abu_dhabi_q1_2026_sales_purchase_value_aed": 50970000000,
+    "abu_dhabi_q1_2026_sales_purchase_count": 8940,
+    "abu_dhabi_q1_2026_fdi_value_aed": 8270000000
+  },
+  "q1_2026_area_aggregates": [
+    {
+      "area": "Hudayriyat Island",
+      "transaction_value_aed": 11970000000,
+      "lat": 24.4247,
+      "lng": 54.3519,
+      "note": "ADREC disclosed top Q1 2026 area by value."
+    },
+    {
+      "area": "Al Reem Island",
+      "transaction_value_aed": 9450000000,
+      "lat": 24.4941,
+      "lng": 54.4074,
+      "note": "ADREC disclosed second Q1 2026 area by value."
+    },
+    {
+      "area": "Saadiyat Island",
+      "transaction_value_aed": 8800000000,
+      "lat": 24.5395,
+      "lng": 54.4358,
+      "note": "ADREC disclosed third Q1 2026 area by value."
+    },
+    {
+      "area": "Yas Island",
+      "transaction_value_aed": 5500000000,
+      "lat": 24.4909,
+      "lng": 54.6092,
+      "note": "ADREC disclosed Q1 2026 activity exceeding AED 5.5B."
+    }
+  ],
+  "official_links": [
+    "https://adrec.gov.ae/en/news/press-release1-abudhabi",
+    "https://adrec.gov.ae/en/Market_Reports",
+    "https://adrec.gov.ae/en/property_and_index",
+    "https://adrec.gov.ae/en/apisubscription"
+  ]
+}

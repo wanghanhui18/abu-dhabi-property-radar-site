@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abu Dhabi Property Data Radar</title>
+    <meta
+      name="description"
+      content="A bilingual Abu Dhabi property data radar for market trends, area comparisons, project screening, and shareable investment briefs."
+    />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="./styles.css?v=pm-map-2" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigation">
+        <div class="brand">
+          <div class="brand-mark">AD</div>
+          <div>
+            <p class="brand-kicker" data-i18n="brandKicker">免费数据雷达</p>
+            <h1 data-i18n="brandName">阿布扎比房产雷达</h1>
+          </div>
+        </div>
+
+        <div class="language-control" role="group" aria-label="Language">
+          <button class="lang-btn active" type="button" data-lang="zh">中文</button>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+
+        <nav class="nav-list">
+          <a href="#market" data-i18n="navMarket">市场总览</a>
+          <a href="#heatmap" data-i18n="navHeatmap">成交地图</a>
+          <a href="#areas" data-i18n="navAreas">区域雷达</a>
+          <a href="#projects" data-i18n="navProjects">项目筛选</a>
+          <a href="#brief" data-i18n="navBrief">生成报告</a>
+          <a href="#sources" data-i18n="navSources">数据来源</a>
+        </nav>
+
+        <div class="source-note">
+          <span data-i18n="sourceNoteTitle">当前版本</span>
+          <strong data-i18n="sourceNoteBody">基于公开数据的免费原型</strong>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="toolbar" aria-label="Market controls">
+          <div>
+            <p class="eyebrow" data-i18n="eyebrow">Abu Dhabi Market Intelligence</p>
+            <h2 data-i18n="pageTitle">买房前，先看数据是否支持价格。</h2>
+          </div>
+
+          <div class="tool-actions">
+            <label class="search-box">
+              <span class="sr-only" data-i18n="searchLabel">搜索区域或项目</span>
+              <input id="searchInput" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" />
+            </label>
+
+            <select id="buyerType" aria-label="Buyer profile">
+              <option value="investor" data-i18n="buyerInvestor">投资买家</option>
+              <option value="enduser" data-i18n="buyerEndUser">自住买家</option>
+              <option value="agent" data-i18n="buyerAgent">经纪人</option>
+            </select>
+          </div>
+        </section>
+
+        <section id="market" class="metric-grid" aria-label="Market snapshot">
+          <article class="metric-card accent-green">
+            <span data-i18n="metric2025Label">2025全年交易额</span>
+            <strong>AED 142B</strong>
+            <p data-i18n="metric2025Text">同比增长44%，42,814笔交易</p>
+          </article>
+          <article class="metric-card accent-coral">
+            <span data-i18n="metricQ1Label">2026年Q1交易额</span>
+            <strong>AED 66B</strong>
+            <p data-i18n="metricQ1Text">历史最高季度，同比+160.7%</p>
+          </article>
+          <article class="metric-card accent-blue">
+            <span data-i18n="metricSalesLabel">Q1销售与购买</span>
+            <strong>AED 50.97B</strong>
+            <p data-i18n="metricSalesText">8,940笔交易，同比价值+228.6%</p>
+          </article>
+          <article class="metric-card accent-gold">
+            <span data-i18n="metricFdiLabel">Q1外资投资</span>
+            <strong>AED 8.27B</strong>
+            <p data-i18n="metricFdiText">99个国籍，接近2025全年水平</p>
+          </article>
+        </section>
+
+        <section id="heatmap" class="panel heatmap-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow" data-i18n="heatmapKicker">官方成交数据导入</p>
+              <h3 data-i18n="heatmapTitle">成交价格热力地图</h3>
+            </div>
+            <div class="pill" id="heatmapSourcePill" data-i18n="heatmapSourcePublic">公开聚合数据</div>
+          </div>
+
+          <div class="data-alert">
+            <strong data-i18n="dataAlertTitle">数据接入状态</strong>
+            <p data-i18n="dataAlertBody">
+              阿布扎比逐笔成交数据需要通过 ADREC/DARI/Quanta 授权接口或导出文件接入；当前先导入官方公开聚合数据，导入CSV后会自动切换为逐笔数据热力图。
+            </p>
+          </div>
+
+          <div class="heatmap-layout">
+            <div class="map-stage">
+              <div id="leafletMap" class="leaflet-map" aria-label="Abu Dhabi transaction map"></div>
+              <div id="googleMap" class="google-map" role="img" aria-label="Abu Dhabi transaction heatmap"></div>
+              <canvas id="fallbackHeatCanvas" class="fallback-heat-canvas" aria-hidden="true"></canvas>
+              <div id="mapFallback" class="map-fallback">
+                <strong data-i18n="fallbackTitle">实时底图已启用</strong>
+                <span data-i18n="fallbackBody">当前使用公开地图底图和自定义热力层；输入 Google Key 后可切换 Google Maps。</span>
+              </div>
+            </div>
+
+            <div class="map-controls">
+              <label>
+                <span data-i18n="googleKeyLabel">Google Maps API Key</span>
+                <input id="googleMapsKey" type="password" autocomplete="off" data-i18n-placeholder="googleKeyPlaceholder" />
+              </label>
+              <button class="primary-btn" id="loadGoogleMap" type="button" data-i18n="loadGoogleMap">切换 Google 地图</button>
+
+              <label>
+                <span data-i18n="heatMetricLabel">热力指标</span>
+                <select id="heatMetric">
+                  <option value="pricePsf" data-i18n="heatMetricPrice">成交单价 AED/sqft</option>
+                  <option value="amount" data-i18n="heatMetricValue">成交金额</option>
+                  <option value="volume" data-i18n="heatMetricVolume">交易量</option>
+                </select>
+              </label>
+
+              <div class="admin-upload-card">
+                <strong data-i18n="adminUploadTitle">公开版数据说明</strong>
+                <p data-i18n="adminUploadBody">当前免费上线版展示公开聚合数据；逐笔成交上传、管理员登录和私有数据管线将在服务器版开放。</p>
+              </div>
+
+              <div class="schema-box">
+                <strong data-i18n="schemaTitle">CSV字段模板</strong>
+                <code>transaction_date, area, project, amount_aed, size_sqft, lat, lng, property_type, registration_type</code>
+              </div>
+
+              <div class="map-stats" id="mapStats"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="areas" class="dashboard-grid">
+          <article class="panel map-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="mapKicker">区域热度地图</p>
+                <h3 data-i18n="mapTitle">重点投资区成交热度</h3>
+              </div>
+              <div class="pill" id="selectedAreaPill">Hudayriyat Island</div>
+            </div>
+
+            <div class="zone-map" aria-label="Abu Dhabi core area map">
+              <div class="water-band"></div>
+              <button class="zone-marker hot" style="left: 43%; top: 36%" data-area="Hudayriyat Island">
+                <span>Hudayriyat</span>
+              </button>
+              <button class="zone-marker warm" style="left: 59%; top: 29%" data-area="Al Reem Island">
+                <span>Reem</span>
+              </button>
+              <button class="zone-marker warm" style="left: 72%; top: 43%" data-area="Saadiyat Island">
+                <span>Saadiyat</span>
+              </button>
+              <button class="zone-marker" style="left: 83%; top: 58%" data-area="Yas Island">
+                <span>Yas</span>
+              </button>
+              <button class="zone-marker" style="left: 67%; top: 68%" data-area="Al Raha Beach">
+                <span>Al Raha</span>
+              </button>
+              <button class="zone-marker cool" style="left: 77%; top: 75%" data-area="Masdar City">
+                <span>Masdar</span>
+              </button>
+              <button class="zone-marker cool" style="left: 53%; top: 56%" data-area="Jubail Island">
+                <span>Jubail</span>
+              </button>
+              <div class="map-base"></div>
+            </div>
+
+            <div class="map-legend">
+              <span><i class="legend-dot hot"></i><span data-i18n="legendHigh">高成交额</span></span>
+              <span><i class="legend-dot warm"></i><span data-i18n="legendRising">高关注</span></span>
+              <span><i class="legend-dot cool"></i><span data-i18n="legendEmerging">新兴供应</span></span>
+            </div>
+          </article>
+
+          <article class="panel area-detail">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="areaKicker">区域判断</p>
+                <h3 id="areaTitle">Hudayriyat Island</h3>
+              </div>
+              <strong class="score" id="areaScore">91</strong>
+            </div>
+
+            <dl class="facts-list" id="areaFacts"></dl>
+
+            <div class="split-copy">
+              <div>
+                <h4 data-i18n="thesisTitle">投资逻辑</h4>
+                <p id="areaThesis"></p>
+              </div>
+              <div>
+                <h4 data-i18n="watchTitle">需要观察</h4>
+                <p id="areaWatch"></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="rankKicker">Q1 2026</p>
+                <h3 data-i18n="rankTitle">重点区域交易额</h3>
+              </div>
+              <button class="ghost-btn" id="sortAreas" type="button" data-i18n="sortButton">切换排序</button>
+            </div>
+            <div class="bar-chart" id="areaChart"></div>
+          </article>
+
+          <article class="panel comparison-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="compareKicker">买家视角</p>
+                <h3 data-i18n="compareTitle">区域对比雷达</h3>
+              </div>
+            </div>
+
+            <div class="compare-controls" id="compareControls"></div>
+            <div class="radar-list" id="radarList"></div>
+          </article>
+        </section>
+
+        <section id="projects" class="panel project-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow" data-i18n="projectsKicker">项目筛选</p>
+              <h3 data-i18n="projectsTitle">第一批重点项目观察表</h3>
+            </div>
+            <div class="pill" data-i18n="freePill">免费版</div>
+          </div>
+
+          <div class="filter-row" role="group" aria-label="Project filters">
+            <button class="filter-btn active" type="button" data-filter="all" data-i18n="filterAll">全部</button>
+            <button class="filter-btn" type="button" data-filter="luxury" data-i18n="filterLuxury">高端自住</button>
+            <button class="filter-btn" type="button" data-filter="yield" data-i18n="filterYield">租金回报</button>
+            <button class="filter-btn" type="button" data-filter="growth" data-i18n="filterGrowth">成长区域</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thProject">项目</th>
+                  <th data-i18n="thArea">区域</th>
+                  <th data-i18n="thFit">适合人群</th>
+                  <th data-i18n="thSignal">数据观察</th>
+                  <th data-i18n="thScore">评分</th>
+                </tr>
+              </thead>
+              <tbody id="projectRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="brief" class="brief-grid">
+          <article class="panel brief-builder">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="briefKicker">分享工具</p>
+                <h3 data-i18n="briefTitle">生成中英双语短报告</h3>
+              </div>
+            </div>
+
+            <div class="brief-controls">
+              <label>
+                <span data-i18n="briefAreaLabel">选择区域</span>
+                <select id="briefArea"></select>
+              </label>
+              <label>
+                <span data-i18n="briefToneLabel">报告对象</span>
+                <select id="briefTone">
+                  <option value="investor" data-i18n="buyerInvestor">投资买家</option>
+                  <option value="enduser" data-i18n="buyerEndUser">自住买家</option>
+                  <option value="agent" data-i18n="buyerAgent">经纪人</option>
+                </select>
+              </label>
+            </div>
+
+            <textarea id="briefOutput" readonly></textarea>
+            <div class="brief-actions">
+              <button class="primary-btn" id="generateBrief" type="button" data-i18n="generateBrief">生成报告</button>
+              <button class="ghost-btn" id="copyBrief" type="button" data-i18n="copyBrief">复制</button>
+            </div>
+          </article>
+
+          <article class="panel signup-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow" data-i18n="signupKicker">免费增长</p>
+                <h3 data-i18n="signupTitle">收集第一批用户</h3>
+              </div>
+            </div>
+            <form id="leadForm" class="lead-form">
+              <label>
+                <span data-i18n="leadName">姓名</span>
+                <input name="name" type="text" autocomplete="name" required />
+              </label>
+              <label>
+                <span data-i18n="leadContact">Email / WhatsApp</span>
+                <input name="contact" type="text" autocomplete="email" required />
+              </label>
+              <label>
+                <span data-i18n="leadInterest">关注方向</span>
+                <select name="interest">
+                  <option value="saadiyat">Saadiyat / 高端海岛</option>
+                  <option value="yas">Yas / 家庭与出租</option>
+                  <option value="reem">Reem / 城市公寓</option>
+                  <option value="all">全市场更新</option>
+                </select>
+              </label>
+              <button class="primary-btn" type="submit" data-i18n="leadSubmit">订阅免费周报</button>
+              <p id="leadMessage" class="form-message"></p>
+            </form>
+          </article>
+        </section>
+
+        <section id="sources" class="panel source-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow" data-i18n="sourcesKicker">方法说明</p>
+              <h3 data-i18n="sourcesTitle">公开数据来源与口径</h3>
+            </div>
+          </div>
+          <div class="source-grid">
+            <a href="https://adrec.gov.ae/en/news/press-release1-abudhabi" target="_blank" rel="noreferrer">
+              ADREC Q1 2026 market release
+            </a>
+            <a href="https://adrec.gov.ae/en/Market_Reports" target="_blank" rel="noreferrer">
+              ADREC 2025 market reports
+            </a>
+            <a href="https://adrec.gov.ae/en/property_and_index" target="_blank" rel="noreferrer">
+              ADREC Market Data
+            </a>
+            <a href="https://adrec.gov.ae/en/apisubscription" target="_blank" rel="noreferrer">
+              ADREC API subscription
+            </a>
+            <a href="https://quanta.ae/" target="_blank" rel="noreferrer">
+              Quanta public product pages
+            </a>
+            <a href="https://developers.google.com/maps/documentation/javascript/heatmaplayer" target="_blank" rel="noreferrer">
+              Google Maps heatmap deprecation
+            </a>
+            <a href="https://help.dari.ae/en/support/solutions/articles/73000623285-does-dari-provide-data-analysis-for-the-transactions-happening-in-the-real-estate-sector-in-abu-dhabi" target="_blank" rel="noreferrer">
+              DARI Market Insight FAQ
+            </a>
+          </div>
+          <p class="disclaimer" data-i18n="disclaimer">
+            本原型中的区域评分与项目评分是编辑模型，用于产品演示；正式上线前应接入ADREC/DARI/Quanta授权数据或自建经核验的数据管线。
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./app.js?v=pm-map-2"></script>
+  </body>
+</html>
